@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MoreHorizontal, Trash2 } from "lucide-react";
+import { Clock, MoreHorizontal, Search, Trash2 } from "lucide-react";
 import * as api from "../api";
 import { state, openDraftTab, notifyChange, toast } from "../store";
 import { isWebSocket } from "../websocket";
@@ -108,7 +108,17 @@ export default function HistoryList({ search, menuKey, setMenuKey }: Props) {
 
   return (
     <div className="history-list">
-      {entries.length === 0 ? <div className="empty-state">{query ? "No matching history." : "No history yet."}</div> : null}
+      {entries.length === 0 ? (
+        <div className="empty-composed compact">
+          <span className="empty-composed-icon">
+            {query ? <Search size={15} strokeWidth={1.75} aria-hidden="true" /> : <Clock size={15} strokeWidth={1.75} aria-hidden="true" />}
+          </span>
+          <div className="empty-composed-title">{query ? "No matching history" : "No history yet"}</div>
+          <p className="empty-composed-desc">
+            {query ? "Try a different URL, method, or request name." : "Sent requests appear here so you can reopen them later."}
+          </p>
+        </div>
+      ) : null}
       {groups.map((g, gi) => (
         <div key={g.label}>
           <div className="sidebar-section-title">

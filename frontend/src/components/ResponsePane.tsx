@@ -68,18 +68,23 @@ export default function ResponsePane({ tab, onChange, onRetry, onOpenSettings, s
   const sub = tab.responseSub ?? "body";
   const [preview, setPreview] = useState(false);
   const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number | undefined>(undefined);
   const codeRef = useRef<HTMLDivElement>(null);
 
-  const parsed = useMemo(() => {
-    if (!result || result.binary || result.truncated || result.body.length > MAX_PRETTY) return null;
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+
+  // Parse and pretty-print in one memo so the parsed JSON AST is discarded immediately instead of
+  // staying pinned in memory alongside both the raw and pretty-printed strings.
+  const { isJson, pretty } = useMemo(() => {
+    if (!result || result.binary || result.truncated || result.body.length > MAX_PRETTY) {
+      return { isJson: false, pretty: "" };
+    }
     try {
-      return JSON.parse(result.body);
+      return { isJson: true, pretty: JSON.stringify(JSON.parse(result.body), null, 2) };
     } catch {
-      return null;
+      return { isJson: false, pretty: "" };
     }
   }, [result]);
-
-  const pretty = useMemo(() => (parsed === null ? "" : JSON.stringify(parsed, null, 2)), [parsed]);
 
   const settled = !tab.sending && result !== null;
   const cancelled = settled && result.error === CANCELLED;
@@ -89,9 +94,9 @@ export default function ResponsePane({ tab, onChange, onRetry, onOpenSettings, s
 
   const type = contentType(response);
   const isHtml = type.includes("html");
-  const kind = parsed !== null || type.includes("json") ? "JSON" : isHtml ? "HTML" : type.includes("xml") ? "XML" : "Text";
-  const view = parsed !== null ? tab.bodyView : isHtml && preview ? "preview" : "raw";
-  const views = parsed !== null ? ["pretty", "raw"] : isHtml ? ["raw", "preview"] : [];
+  const kind = isJson || type.includes("json") ? "JSON" : isHtml ? "HTML" : type.includes("xml") ? "XML" : "Text";
+  const view = isJson ? tab.bodyView : isHtml && preview ? "preview" : "raw";
+  const views = isJson ? ["pretty", "raw"] : isHtml ? ["raw", "preview"] : [];
 
   function openFind() {
     const editor = codeRef.current?.querySelector<HTMLElement>(".cm-editor");
@@ -105,14 +110,15 @@ export default function ResponsePane({ tab, onChange, onRetry, onOpenSettings, s
       .then(() => {
         toast("Copied");
         setCopied(true);
-        window.setTimeout(() => setCopied(false), 1200);
+        window.clearTimeout(copyTimer.current);
+        copyTimer.current = window.setTimeout(() => setCopied(false), 1200);
       })
       .catch((err) => toast(String(err), "error"));
   }
 
   function setView(next: string) {
     setPreview(next === "preview");
-    if (next === "pretty" || (next === "raw" && parsed !== null)) tab.bodyView = next as "pretty" | "raw";
+    if (next === "pretty" || (next === "raw" && isJson)) tab.bodyView = next as "pretty" | "raw";
     onChange();
   }
 
@@ -147,23 +153,30 @@ export default function ResponsePane({ tab, onChange, onRetry, onOpenSettings, s
       {tab.sending ? (
         <div className="resp-state" role="status">
           <div className="resp-sending">
-            <span>Sending request…</span>
+            <span className="spin" aria-hidden="true" />
+            <span className="resp-sending-title">Sending request…</span>
             <Elapsed since={sendStarted.get(tab) ?? Date.now()} />
           </div>
         </div>
       ) : !result ? (
         <div className="resp-state">
           <div className="resp-stack">
-            <Send size={20} aria-hidden="true" />
-            <span>Send a request to see the response</span>
-            <Kbd command="send" />
+            <span className="resp-stack-icon">
+              <Send size={17} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <b>No response yet</b>
+            <span className="resp-note">
+              Hit Send or press <Kbd command="send" /> to run this request.
+            </span>
           </div>
         </div>
       ) : cancelled ? (
         <div className="resp-state">
           <div className="resp-stack">
-            <MinusCircle size={20} aria-hidden="true" />
-            <span>Request cancelled</span>
+            <span className="resp-stack-icon">
+              <MinusCircle size={17} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <b>Request cancelled</b>
             <span className="resp-note">
               {sendDuration.has(result) ? <span className="tnum">Ran for {formatRan(sendDuration.get(result)!)}. </span> : null}
               Send again with <Kbd command="send" />
@@ -235,7 +248,7 @@ export default function ResponsePane({ tab, onChange, onRetry, onOpenSettings, s
                       <div className="resp-code" ref={codeRef}>
                         <CodeEditor
                           value={view === "pretty" ? pretty : result.body}
-                          language={parsed !== null ? "json" : "text"}
+                          language={isJson ? "json" : "text"}
                           readOnly
                         />
                       </div>

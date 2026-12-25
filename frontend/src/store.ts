@@ -651,10 +651,15 @@ export function startEvents(): void {
   });
 }
 
+const MAX_WS_EVENTS = 1000;
+
 function routeWsEvent(event: WsEvent): void {
   const tab = state.tabs.find((t): t is RequestTab => t.kind === "request" && t.ws?.id === event.id);
   if (!tab?.ws) return;
   tab.ws.events.push(event);
+  if (tab.ws.events.length > MAX_WS_EVENTS) {
+    tab.ws.events.splice(0, tab.ws.events.length - MAX_WS_EVENTS);
+  }
   if (event.type === "open") tab.ws.status = "open";
   else if (event.type === "closed") tab.ws.status = "closed";
   bump();

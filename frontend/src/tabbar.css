@@ -67,10 +67,16 @@
   flex: 0 0 auto;
   min-width: 140px;
   max-width: 220px;
-  border-right: 1px solid var(--border-subtle);
+  border-right: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
   cursor: pointer;
   white-space: nowrap;
   color: var(--text-subtle);
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tab:hover:not(.active) {
+  background: color-mix(in srgb, var(--surface-hover) 60%, transparent);
+  color: var(--text);
 }
 
 .tab.active {
@@ -137,6 +143,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-subtlest);
+  transition: background-color 100ms ease, color 100ms ease;
 }
 
 .tab:hover .close,
@@ -199,6 +206,11 @@ textarea,
   margin-left: auto;
   padding: 0 8px;
   flex: 0 0 auto;
+}
+
+.tabbar-actions button.icon[aria-pressed="true"] {
+  background: var(--surface-active);
+  color: var(--text);
 }
 
 .tabbar-actions-sep {
@@ -297,12 +309,19 @@ textarea,
 .statusbar-btn {
   height: 100%;
   padding: 0 6px;
+  gap: 6px;
   border: none;
   border-radius: 0;
   background: none;
   color: inherit;
   font-size: inherit;
   font-weight: 400;
+}
+
+.statusbar-btn .kbd .key {
+  height: 16px;
+  min-width: 16px;
+  padding: 0 3px;
 }
 
 .statusbar-btn:hover:not(:disabled) {
@@ -352,17 +371,17 @@ textarea,
 .welcome-tile {
   height: auto;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: start;
   gap: 12px;
   padding: 14px 14px 14px 16px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
-  background: transparent;
+  background: color-mix(in srgb, var(--surface-raised) 30%, var(--surface));
   text-align: left;
   font-weight: 400;
   white-space: normal;
-  transition: background-color var(--dur, 120ms) ease, border-color var(--dur, 120ms) ease;
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1), border-color 120ms cubic-bezier(0.2, 0, 0, 1), transform 100ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .welcome-tile:hover:not(:disabled) {
@@ -371,13 +390,15 @@ textarea,
 }
 
 .welcome-tile-icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border-radius: var(--radius-small);
   background: var(--surface-hover);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 55%, transparent);
   color: var(--text-subtle);
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .welcome-tile:hover .welcome-tile-icon {
@@ -457,7 +478,7 @@ textarea,
 }
 
 .recent-row .tab-badge {
-  width: 38px;
+  width: 44px;
   flex: 0 0 auto;
 }
 

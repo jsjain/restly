@@ -38,10 +38,16 @@
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   overflow: hidden;
+  transition: border-color 120ms cubic-bezier(0.2, 0, 0, 1), transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tc:not(.on):hover .frame {
+  border-color: var(--text-subtlest);
 }
 
 .tc.on .frame,
 .tc:has(.theme-picker-input:focus-visible) .frame {
+  border-color: var(--border-focus);
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }

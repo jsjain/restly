@@ -485,12 +485,12 @@ function OverviewPanel({
           <div className="stat-row tnum">
             <div className="stat">
               <div className="v">{stats.requests}</div>
-              <div className="l">requests</div>
+              <div className="l">{stats.requests === 1 ? "request" : "requests"}</div>
             </div>
             {stats.folders > 0 ? (
               <div className="stat">
                 <div className="v">{stats.folders}</div>
-                <div className="l">folders</div>
+                <div className="l">{stats.folders === 1 ? "folder" : "folders"}</div>
               </div>
             ) : null}
             {stats.ws > 0 ? (
@@ -502,7 +502,7 @@ function OverviewPanel({
             {isCollection ? (
               <div className="stat">
                 <div className="v">{(coll.variable ?? []).length}</div>
-                <div className="l">variables</div>
+                <div className="l">{(coll.variable ?? []).length === 1 ? "variable" : "variables"}</div>
               </div>
             ) : null}
           </div>

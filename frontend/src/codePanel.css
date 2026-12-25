@@ -23,13 +23,14 @@
   top: 0;
   bottom: 0;
   left: -3px;
-  width: 6px;
+  width: 5px;
   cursor: col-resize;
   z-index: 1;
+  transition: background-color 120ms ease;
 }
 
 .code-panel-divider:hover {
-  background: var(--surface-active);
+  background: color-mix(in srgb, var(--primary) 70%, transparent);
 }
 
 .code-panel-toolbar {
@@ -48,14 +49,29 @@
 }
 
 .code-panel-toolbar button:not(.icon) {
-  min-width: 76px;
+  min-width: 82px;
 }
 
 .code-panel-toolbar .code-panel-lang {
   min-width: 150px;
 }
 
-.code-panel-copied svg {
+.code-panel-copy {
+  background: var(--primary-tint);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  color: var(--primary);
+}
+
+.code-panel-copy:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  color: var(--primary);
+}
+
+.code-panel-copied,
+.code-panel-copied:hover:not(:disabled) {
+  background: var(--success-tint);
+  border-color: color-mix(in srgb, var(--success) 38%, transparent);
   color: var(--success);
 }
 

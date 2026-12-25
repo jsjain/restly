@@ -63,11 +63,27 @@
   flex: 0 0 auto;
 }
 
-/* Send and Cancel share one button, so it keeps its width. */
+/* Send and Cancel share one grid cell, so the button keeps the exact width of the wider face in any font. */
 .request-toolbar .send-button {
+  display: inline-grid;
+  place-items: center;
   height: var(--h-url);
-  min-width: 96px;
+  min-width: 104px;
   padding: 0 14px;
+  gap: 0;
+}
+
+.send-button-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.send-button-hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* VarInput renders a wrapper div, so the field grows the wrapper rather than the input. */
@@ -382,6 +398,7 @@
   cursor: row-resize;
   flex: 0 0 auto;
   outline: none;
+  transition: background-color 120ms ease;
 }
 
 .hsplit::before {
@@ -397,22 +414,31 @@
   content: "";
   position: absolute;
   left: 50%;
-  top: -2px;
-  width: 28px;
-  height: 5px;
-  margin-left: -14px;
+  top: -1px;
+  width: 36px;
+  height: 3px;
+  margin-left: -18px;
   border-radius: 999px;
-  background: var(--surface-active);
+  background: var(--text-subtlest);
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.hsplit:hover,
+.hsplit:active {
+  background: var(--primary);
 }
 
 .hsplit:hover::after,
 .hsplit:active::after {
-  background: var(--text-subtlest);
+  opacity: 1;
+  background: var(--primary);
 }
 
 .hsplit:focus-visible::after {
+  opacity: 1;
   outline: 2px solid var(--border-focus);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 /* --- kv table (params, headers, cookies, variables) --- */
@@ -451,8 +477,9 @@
   height: 28px;
   padding: 0 10px;
   border-bottom: 1px solid var(--border-subtle);
-  border-right: 1px solid var(--border-subtle);
-  color: var(--text-subtlest);
+  border-right: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+  background: color-mix(in srgb, var(--surface-raised) 65%, var(--surface));
+  color: var(--text-subtle);
   font-size: var(--fs-small);
   font-weight: 500;
   text-align: left;
@@ -462,8 +489,8 @@
 .kv-table td {
   height: var(--h-table-row);
   padding: 0;
-  border-bottom: 1px solid var(--border-subtle);
-  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
   vertical-align: middle;
 }
 
@@ -535,6 +562,10 @@
 .kv-table td input[type="text"]:focus {
   background: var(--surface-input);
   box-shadow: inset 0 0 0 1px var(--border-focus);
+}
+
+.kv-table tr.kv-ghost td input[type="text"]:focus {
+  background: var(--surface-input);
 }
 
 .kv-table td input[type="text"]::placeholder {
@@ -789,7 +820,7 @@
   display: grid;
   flex: 1 1 auto;
   place-items: center;
-  padding: 16px;
+  padding: 24px;
   color: var(--text-subtle);
   text-align: center;
 }
@@ -798,26 +829,49 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-.resp-stack svg {
-  color: var(--text-subtlest);
+.resp-stack-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  border-radius: var(--radius);
+  background: var(--surface-hover);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 60%, transparent);
+  color: var(--text-subtle);
+}
+
+.resp-stack b {
+  color: var(--text);
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .resp-note {
-  color: var(--text-subtlest);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-subtle);
   font-size: var(--fs-small);
 }
 
 .resp-note .kbd {
-  margin-left: 4px;
+  margin-left: 2px;
 }
 
 .resp-sending {
-  display: flex;
-  align-items: baseline;
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
+}
+
+.resp-sending-title {
+  color: var(--text);
+  font-weight: 500;
 }
 
 .resp-elapsed {
@@ -931,8 +985,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-small);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 60%, transparent);
+}
+
+.test-row:hover {
+  background: var(--surface-hover);
 }
 
 .test-row > span:first-child {

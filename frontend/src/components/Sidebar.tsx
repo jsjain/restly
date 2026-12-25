@@ -821,7 +821,7 @@ export default function Sidebar() {
           ) : null}
         </div>
       </div>
-      <div className="sidebar-view-switch">
+      <div className="segmented sidebar-view-switch" role="group" aria-label="Sidebar view">
         <button className={view === "collections" ? "active" : ""} aria-pressed={view === "collections"} onClick={() => setView("collections")}>
           Collections
         </button>

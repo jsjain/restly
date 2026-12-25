@@ -5,7 +5,7 @@ import type { Network } from "../types";
 import { state, tabDirty, ago, getCollection, findFileRef } from "../store";
 import { lastAutosaveAt, onAutosaved } from "../autosave";
 import { listCommands, SETTINGS_SAVED } from "../commands";
-import { effectiveKeys, formatKeys } from "../shortcuts";
+import { Kbd } from "./Kbd";
 
 // An auto-save is mentioned for this long, then the file just reads "Saved".
 const AUTOSAVE_SHOWN_MS = 5 * 60 * 1000;
@@ -45,11 +45,14 @@ function useBackend() {
       window.removeEventListener(SETTINGS_SAVED, onFocus);
     };
   }, []);
-  const refresh = `${tick}:${state.history[0]?.id ?? ""}:${state.tabs.indexOf(state.activeTab!)}`;
+  // Settings only change on window focus or after Settings saves; avoid re-fetching them on every tab switch.
   useEffect(() => {
     api.getSettings().then((s) => setProxy(proxyLabel(s.network))).catch(() => {});
+  }, [tick]);
+  const cookieRefresh = `${tick}:${state.history[0]?.id ?? ""}:${state.tabs.indexOf(state.activeTab!)}`;
+  useEffect(() => {
     api.listCookies().then((c) => setCookies(c.length)).catch(() => {});
-  }, [refresh]);
+  }, [cookieRefresh]);
   return { proxy, cookies };
 }
 
@@ -80,7 +83,6 @@ export default function StatusBar() {
   const { proxy, cookies } = useBackend();
   const saveState = useSaveState();
   const palette = listCommands().find((c) => c.id === "command-palette");
-  const chord = palette ? effectiveKeys(palette)[0] : undefined;
   return (
     <div className="statusbar">
       <span>
@@ -98,7 +100,8 @@ export default function StatusBar() {
         {cookies} {cookies === 1 ? "cookie" : "cookies"}
       </span>
       <button type="button" className="statusbar-btn" onClick={() => palette?.run()}>
-        {chord ? `${formatKeys(chord.split("+"))} ` : ""}Commands
+        {palette ? <Kbd command="command-palette" /> : null}
+        Commands
       </button>
     </div>
   );

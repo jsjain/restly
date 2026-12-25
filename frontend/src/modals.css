@@ -54,6 +54,8 @@
   position: fixed;
   inset: 0;
   background: var(--overlay-backdrop);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;

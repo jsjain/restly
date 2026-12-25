@@ -392,10 +392,22 @@ export default function Tabs() {
         <div className="tabbar-actions">
           <EnvPicker />
           <span className="tabbar-actions-sep" />
-          <button className="icon" title="Cookies" aria-label="Cookies" onClick={() => openCookiesTab()}>
+          <button
+            className="icon"
+            title="Cookies"
+            aria-label="Cookies"
+            aria-pressed={state.activeTab?.kind === "cookies"}
+            onClick={() => openCookiesTab()}
+          >
             <Cookie size={15} strokeWidth={1.75} />
           </button>
-          <button className="icon" title="Settings" aria-label="Settings" onClick={() => openAppSettingsTab()}>
+          <button
+            className="icon"
+            title="Settings"
+            aria-label="Settings"
+            aria-pressed={state.activeTab?.kind === "appsettings"}
+            onClick={() => openAppSettingsTab()}
+          >
             <SlidersHorizontal size={15} strokeWidth={1.75} />
           </button>
         </div>

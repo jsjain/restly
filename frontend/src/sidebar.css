@@ -57,27 +57,23 @@
 /* --- Collections | History --- */
 
 .sidebar-view-switch {
-  display: flex;
-  gap: 2px;
-  padding: 4px 10px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: calc(100% - 20px);
+  margin: 6px 10px 0;
+  flex: 0 0 auto;
+  background: color-mix(in srgb, var(--surface) 35%, var(--surface-raised));
+  border-color: color-mix(in srgb, var(--border-subtle) 55%, transparent);
 }
 
 .sidebar-view-switch button {
-  height: auto;
-  padding: 4px 8px;
-  border-color: transparent;
-  border-radius: var(--radius-small);
-  color: var(--text-subtle);
-}
-
-.sidebar-view-switch button:hover:not(:disabled) {
-  background: none;
-  color: var(--text);
+  width: 100%;
+  height: 24px;
 }
 
 .sidebar-view-switch button.active,
 .sidebar-view-switch button.active:hover:not(:disabled) {
-  background: var(--surface-active);
+  background: color-mix(in srgb, var(--surface-hover) 85%, var(--surface));
   color: var(--text);
 }
 
@@ -110,9 +106,24 @@
   flex: 1 1 auto;
   width: 100%;
   height: var(--h-control);
-  padding: 0 52px 0 28px;
-  border-color: transparent;
-  background: var(--surface-hover);
+  padding: 0 60px 0 28px;
+  border-color: color-mix(in srgb, var(--border-subtle) 65%, transparent);
+  background: color-mix(in srgb, var(--surface) 45%, var(--surface-raised));
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1), border-color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.sidebar-search input[type="text"]:hover {
+  background: color-mix(in srgb, var(--surface) 70%, var(--surface-raised));
+  border-color: var(--border-control);
+}
+
+.sidebar-search input[type="text"]:focus {
+  background: var(--surface-input);
+}
+
+.sidebar-search .kbd .key {
+  background: color-mix(in srgb, var(--surface-raised) 85%, transparent);
+  border-color: color-mix(in srgb, var(--border-subtle) 65%, transparent);
 }
 
 .sidebar-search .kbd {
@@ -337,7 +348,7 @@
 
 .method-badge {
   flex: 0 0 auto;
-  width: 38px;
+  width: 44px;
   font-family: var(--font-ui);
   font-size: var(--fs-tag);
   font-weight: 600;

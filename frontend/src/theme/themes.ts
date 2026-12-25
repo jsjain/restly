@@ -168,69 +168,72 @@ const lightTokens: ThemeTokens = {
 };
 
 // One Dark Pro (github.com/Binaryify/OneDark-Pro, themes/OneDark-Pro.json).
+// Uses OneDark-Pro's signature blue accent (#4d78cc/#61afef/#528bff) for primary actions and focus
+// instead of its flat gray button/focusBorder, separates the three text tiers cleanly, lifts
+// error/variable/method tokens to OneDark-Pro's real palette, and gives overlays a crisp 1px ring.
 const oneDarkTokens: ThemeTokens = {
   ...layout,
   surface: "#282c34",
   surfaceRaised: "#21252b",
-  surfaceOverlay: "#21252b",
-  surfaceHover: "#2c313a",
-  surfaceActive: "#323842",
-  surfaceInput: "#1d1f23",
+  surfaceOverlay: "#242830",
+  surfaceHover: "#2e3440",
+  surfaceActive: "#353c4a",
+  surfaceInput: "#21252b",
 
-  text: "#b0b6c2", // editor.foreground #abb2bf
-  textSubtle: "#abb2bf",
-  textSubtlest: "#8e939c", // textSubtle one step dimmer #777c87
+  text: "#dce0e8",
+  textSubtle: "#a2aab9",
+  textSubtlest: "#8e96a7",
 
   border: "#3e4452", // panel.border
   borderSubtle: "#3e4452",
-  borderControl: "#3f4348", // dropdown.border #21252b
-  borderFocus: "#7c818a", // focusBorder #3e4452
+  borderControl: "#404754",
+  borderFocus: "#528bff", // editorCursor.foreground
 
-  primary: "#61afef",
-  primaryButton: "#404754",
-  primaryButtonHover: "#505764",
+  primary: "#61afef", // textLink.foreground / inlineChatInput.focusBorder
+  primaryButton: "#436ec0", // activityBarBadge.background (#4d78cc), tuned for 4.5:1 white text
+  primaryButtonHover: "#3961ad",
   primaryButtonText: "#ffffff",
   info: "#61afef",
-  success: "#8cc265",
-  notice: "#d79f6a", // terminal.ansiYellow #d18f52
-  warning: "#d29b68", // #d19a66
-  danger: "#de9994", // editorError.foreground #c24038
+  success: "#98c379",
+  notice: "#e5c07b",
+  warning: "#e5c07b",
+  danger: "#f58e96",
   primaryTint: "rgba(97, 175, 239, 0.14)",
-  successTint: "rgba(140, 194, 101, 0.14)",
-  warningTint: "rgba(209, 154, 102, 0.14)",
-  dangerTint: "rgba(222, 153, 148, 0.14)",
+  successTint: "rgba(152, 195, 121, 0.14)",
+  warningTint: "rgba(229, 192, 123, 0.14)",
+  dangerTint: "rgba(224, 108, 117, 0.14)",
 
-  // Restly redesign method set, shared with Dark
-  methodGet: "#5fbf8f",
-  methodPost: "#e0b25c",
-  methodPut: "#6aa3e8",
-  methodPatch: "#b99be8",
-  methodDelete: "#e98383", // Restly redesign #e88080
-  methodHead: "#9ba1a6", // Restly redesign #9aa0a6
-  methodOptions: "#d99a6c",
-  methodWs: "#5cc0d0",
+  // Authentic OneDark-Pro accent palette
+  methodGet: "#98c379",
+  methodPost: "#e5c07b",
+  methodPut: "#61afef",
+  methodPatch: "#d494e6",
+  methodDelete: "#ef8b93",
+  methodHead: "#a2aab9",
+  methodOptions: "#e09662",
+  methodWs: "#56b6c2",
 
-  varDefined: "#8cc265",
-  varDefinedBg: "rgba(140, 194, 101, 0.16)",
-  varUndefined: "#d8857f", // editorError.foreground #c24038
-  varUndefinedBg: "rgba(194, 64, 56, 0.16)",
+  varDefined: "#98c379",
+  varDefinedBg: "rgba(152, 195, 121, 0.14)",
+  varUndefined: "#f28a92",
+  varUndefinedBg: "rgba(224, 108, 117, 0.15)",
 
-  selection: "#404859", // editor.selectionBackground #67769660
-  scrollbarThumb: "rgba(78, 86, 102, 0.376)", // scrollbarSlider.background #4e566660
-  scrollbarThumbHover: "rgba(90, 99, 117, 0.502)",
+  selection: "#3e4a61", // #67769660 over #282c34
+  scrollbarThumb: "rgba(92, 99, 112, 0.45)",
+  scrollbarThumbHover: "rgba(116, 125, 145, 0.72)",
   lineHighlight: "#2c313c", // editor.lineHighlightBackground
   lineHighlightBorder: "rgba(0, 0, 0, 0)", // VS Code drops the default border when a theme sets a fill
 
   syntaxString: "#98c379",
   syntaxNumber: "#d19a66",
   syntaxKeyword: "#c678dd",
-  syntaxProperty: "#e17078", // #e06c75
-  syntaxComment: "#8e939b", // #7f848e
+  syntaxProperty: "#e5757e",
+  syntaxComment: "#8f96a3",
   syntaxPunctuation: "#abb2bf",
   syntaxBoolean: "#d19a66",
 
-  shadowOverlay: "0 8px 24px rgba(0, 0, 0, 0.36)",
-  overlayBackdrop: "rgba(0, 0, 0, 0.5)",
+  shadowOverlay: "0 0 0 1px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.55)",
+  overlayBackdrop: "rgba(13, 15, 20, 0.52)",
 };
 
 export const dark: Theme = { id: "dark", name: "Dark", base: "dark", tokens: darkTokens };

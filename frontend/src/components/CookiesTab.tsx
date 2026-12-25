@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { Check, Cookie as CookieIcon, Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
 import * as api from "../api";
 import { toast } from "../store";
 import type { Cookie } from "../types";
@@ -254,9 +254,36 @@ export default function CookiesTab() {
         ) : null}
 
         {loading && cookies.length === 0 ? (
-          <div className="empty-state">Loading…</div>
+          <div className="empty-composed">
+            <span className="spin" aria-hidden="true" />
+            <span className="empty-composed-desc">Loading cookies…</span>
+          </div>
         ) : groups.size === 0 && !adding ? (
-          <div className="empty-state">{cookies.length === 0 ? "No cookies." : "No cookies match."}</div>
+          cookies.length === 0 ? (
+            <div className="empty-composed">
+              <span className="empty-composed-icon">
+                <CookieIcon size={17} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <div className="empty-composed-title">No cookies stored</div>
+              <p className="empty-composed-desc">Cookies returned by responses are saved here automatically, or you can add one manually.</p>
+              <div className="empty-composed-actions">
+                <button className="primary" onClick={() => setAdding(true)}>
+                  <Plus size={14} strokeWidth={1.75} aria-hidden="true" /> Add cookie
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="empty-composed">
+              <span className="empty-composed-icon">
+                <Search size={17} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <div className="empty-composed-title">No matching cookies</div>
+              <p className="empty-composed-desc">No cookies matched the domain filter "{filter}".</p>
+              <div className="empty-composed-actions">
+                <button onClick={() => setFilter("")}>Clear filter</button>
+              </div>
+            </div>
+          )
         ) : (
           [...groups.entries()].map(([domain, rows]) => (
             <div key={domain} className="ck-group">

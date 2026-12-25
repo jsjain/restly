@@ -18,14 +18,14 @@ interface Props {
   label?: string; // singular noun for what a row holds, e.g. "header", "param", used in aria labels
 }
 
-type Field = "key" | "value";
+type Field = "key" | "value" | "description";
 
 // Shared table for params, headers, urlencoded, and form-data: an enabled checkbox
 // (writes/deletes `disabled`), key, value, an optional description, and a delete button. The
 // last row is a blank ghost row: typing in it appends a real row and moves focus there.
 export default function KvTable({ rows, onChange, keyPlaceholder = "Key", valuePlaceholder = "Value", formdata, description, headers, label }: Props) {
   const rowLabel = label ?? (formdata ? "form field" : "row");
-  const refs = useRef<Record<Field, (HTMLInputElement | null)[]>>({ key: [], value: [] });
+  const refs = useRef<Record<Field, (HTMLInputElement | null)[]>>({ key: [], value: [], description: [] });
   const focus = useRef<{ index: number; field: Field } | null>(null);
 
   useLayoutEffect(() => {
@@ -50,7 +50,13 @@ export default function KvTable({ rows, onChange, keyPlaceholder = "Key", valueP
   }
 
   function addFrom(field: Field, text: string) {
-    rows.push(field === "key" ? { key: text, value: "" } : { key: "", value: text });
+    rows.push(
+      field === "key"
+        ? { key: text, value: "" }
+        : field === "description"
+          ? { key: "", value: "", description: text }
+          : { key: "", value: text }
+    );
     focus.current = { index: rows.length - 1, field };
     onChange();
   }
@@ -133,6 +139,9 @@ export default function KvTable({ rows, onChange, keyPlaceholder = "Key", valueP
                       className="kv-desc"
                       value={readDescription(row.description)}
                       aria-label="Description"
+                      ref={(el) => {
+                        refs.current.description[index] = el;
+                      }}
                       onChange={(e) => {
                         setRowDescription(row, e.target.value);
                         onChange();
@@ -162,7 +171,18 @@ export default function KvTable({ rows, onChange, keyPlaceholder = "Key", valueP
               <VarInput value="" placeholder={valuePlaceholder} onChange={(v) => addFrom("value", v)} />
             </td>
             {formdata ? <td className="kv-type"></td> : null}
-            {description ? <td></td> : null}
+            {description ? (
+              <td>
+                <input
+                  type="text"
+                  className="kv-desc"
+                  value=""
+                  placeholder="Description"
+                  aria-label="New description"
+                  onChange={(e) => addFrom("description", e.target.value)}
+                />
+              </td>
+            ) : null}
             <td className="kv-acts"></td>
           </tr>
         </tbody>

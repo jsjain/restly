@@ -299,11 +299,17 @@ export default function RequestTab({ tab }: Props) {
                 />
               </div>
             </div>
-            {/* One button for both states, so keyboard focus stays on it when a send starts. */}
+            {/* One button with overlapping grid faces so switching between Send and Cancel never shifts its width. */}
             <button className={`send-button${tab.sending ? "" : " primary"}`} onClick={tab.sending ? cancelSend : handleSend}>
-              {tab.sending ? <Square size={12} fill="currentColor" aria-hidden="true" /> : null}
-              {tab.sending ? "Cancel" : "Send"}
-              {tab.sending ? <Kbd keys="escape" /> : <Kbd command="send" />}
+              <span className={`send-button-face${tab.sending ? " send-button-hidden" : ""}`} aria-hidden={tab.sending}>
+                Send
+                <Kbd command="send" />
+              </span>
+              <span className={`send-button-face${tab.sending ? "" : " send-button-hidden"}`} aria-hidden={!tab.sending}>
+                <Square size={12} fill="currentColor" aria-hidden="true" />
+                Cancel
+                <Kbd keys="escape" />
+              </span>
             </button>
           </div>
           <div className="req-progress" role={tab.sending ? "progressbar" : undefined} aria-label={tab.sending ? "Sending request" : undefined}>

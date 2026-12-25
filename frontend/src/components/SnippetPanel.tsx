@@ -45,6 +45,8 @@ export default function SnippetPanel({ tab, buildInput, onChange, onClose }: Pro
   const [width, setWidth] = useState(loadWidth);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
+  const copyTimer = useRef<number | undefined>(undefined);
+  const lastKeyRef = useRef<string | null>(null);
   // Mirrors `width` but updated synchronously inside the drag handler below, so a pointerup
   // that fires before React re-renders from the preceding pointermove still saves the final
   // value instead of a stale one.
@@ -56,22 +58,20 @@ export default function SnippetPanel({ tab, buildInput, onChange, onClose }: Pro
 
   useEffect(() => {
     api.snippetLangs().then(setLangs).catch((err) => toast(String(err), "error"));
+    return () => window.clearTimeout(copyTimer.current);
   }, []);
 
-  // Regenerates on any change to method/url/params/headers/body/auth (all of them flow
-  // through notifyChange/markCollectionDirty, which re-renders this component), the
-  // selected environment, or the language. The key equality check is what "skips
-  // regeneration when nothing changed": effects only rerun when a dependency actually
-  // differs, so a render triggered by something unrelated (e.g. a toast) is a no-op here.
-  // The old code stays on screen until the new one arrives (tab.snippetCode is untouched
-  // until then), so there's no flicker.
-  const input = buildInput();
-  const key = JSON.stringify({ item: input.item, env: input.env, lang: tab.snippetLang });
+  // Debounce BEFORE serializing so unrelated root store bumps (toasts, WS events, sidebar edits)
+  // and fast typing never run synchronous JSON.stringify on large request bodies.
   useEffect(() => {
-    const mySeq = ++seq.current;
     const timer = window.setTimeout(() => {
+      const input = buildInput();
+      const key = JSON.stringify({ item: input.item, env: input.env, lang: tab.snippetLang });
+      if (key === lastKeyRef.current) return;
+      lastKeyRef.current = key;
+      const mySeq = ++seq.current;
       api
-        .snippet(buildInput(), tab.snippetLang)
+        .snippet(input, tab.snippetLang)
         .then((code) => {
           if (seq.current !== mySeq) return;
           setError("");
@@ -84,7 +84,7 @@ export default function SnippetPanel({ tab, buildInput, onChange, onClose }: Pro
     }, DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  });
 
   function startDrag(e: React.PointerEvent) {
     e.preventDefault();
@@ -120,13 +120,17 @@ export default function SnippetPanel({ tab, buildInput, onChange, onClose }: Pro
           options={(langs.length ? langs : [tab.snippetLang]).map((l) => ({ value: l, label: LANG_LABEL[l] ?? l }))}
         />
         <button
-          className={copied ? "code-panel-copied" : undefined}
+          className={`code-panel-copy${copied ? " code-panel-copied" : ""}`}
           onClick={() => {
-            api.ClipboardSetText(tab.snippetCode).then(() => {
-              toast("Copied");
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1200);
-            });
+            api
+              .ClipboardSetText(tab.snippetCode)
+              .then(() => {
+                toast("Copied");
+                setCopied(true);
+                window.clearTimeout(copyTimer.current);
+                copyTimer.current = window.setTimeout(() => setCopied(false), 1200);
+              })
+              .catch((err) => toast(String(err), "error"));
           }}
         >
           {copied ? <Check size={13} strokeWidth={1.75} aria-hidden="true" /> : <Copy size={13} strokeWidth={1.75} aria-hidden="true" />}

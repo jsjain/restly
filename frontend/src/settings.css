@@ -222,6 +222,7 @@
   border-radius: 999px;
   background: var(--surface-active);
   pointer-events: none;
+  transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .switch .track::after {
@@ -233,6 +234,8 @@
   height: 11px;
   border-radius: 50%;
   background: var(--text-subtle);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--surface-raised) 40%, transparent);
+  transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .switch input:checked + .track {
@@ -240,7 +243,7 @@
 }
 
 .switch input:checked + .track::after {
-  left: 13px;
+  transform: translateX(11px);
   background: var(--primary-button-text);
 }
 

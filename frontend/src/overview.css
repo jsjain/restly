@@ -272,10 +272,11 @@
   text-align: left;
   font-size: var(--fs-small);
   font-weight: 500;
-  color: var(--text-subtlest);
+  color: var(--text-subtle);
   white-space: nowrap;
+  background: color-mix(in srgb, var(--surface-raised) 65%, var(--surface));
   border-bottom: 1px solid var(--border-subtle);
-  border-right: 1px solid var(--border-subtle);
+  border-right: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
 }
 
 .pg-table th.r,
@@ -290,8 +291,8 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-bottom: 1px solid var(--border-subtle);
-  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
 }
 
 .pg-table th:last-child,
@@ -320,7 +321,7 @@
 }
 
 .pg-table .w-method {
-  width: 62px;
+  width: 68px;
 }
 
 .pg-table .w-name {
@@ -398,6 +399,7 @@
   height: 24px;
   opacity: 0;
   color: var(--text-subtlest);
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
 }
 
 .pg-table tr:hover .pg-del,
